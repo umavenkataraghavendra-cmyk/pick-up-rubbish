@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SDGs Plastic-Free Sustainability – Arctic Rescue Mission</title>
+
+  <style>
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+      user-select:none;
+    }
+
+    body{
+      overflow:hidden;
+      font-family:Arial, Helvetica, sans-serif;
+      background:#9fe7ff;
+    }
+
+    #game{
+      position:relative;
+      width:100vw;
+      height:100vh;
+      overflow:hidden;
+
+      background:
+        linear-gradient(
+          to bottom,
+          #dff8ff 0%,
+          #b7edff 25%,
+          #85d7ff 50%,
+          #4ea9d8 70%,
+          #2f7bb8 100%
+        );
+    }
+
+    /* Snow effect */
+    .snow{
+      position:absolute;
+      top:-10px;
+      color:white;
+      opacity:0.8;
+      animation:snowFall linear infinite;
+      pointer-events:none;
+    }
+
+    @keyframes snowFall{
+      from{
+        transform:translateY(-10vh);
+      }
+      to{
+        transform:translateY(110vh);
+      }
+    }
+
+    /* Ice floor */
+    .ice-floor{
+      position:absolute;
+      bottom:0;
+      width:100%;
+      height:28%;
+      background:
+        linear-gradient(
+          to bottom,
+          #f8ffff,
+          #d7f5ff
+        );
+      border-top:6px solid #ffffff;
+    }
+
+    /* Glaciers */
+    .glacier{
+      position:absolute;
+      bottom:22%;
+      background:#dff9ff;
+      clip-path:polygon(
+        0% 100%,
+        10% 55%,
+        25% 70%,
+        40% 20%,
+        55% 65%,
+        75% 15%,
+        100% 100%
+      );
+      border:3px solid #ffffff;
+      box-shadow:0 0 20px rgba(255,255,255,0.6);
+    }
+
+    /* Header */
+    .top-bar{
+      position:absolute;
+      top:0;
+      left:0;
+      width:100%;
+      padding:20px 25px;
+      display:flex;
+      justify-content:space-between;
+      align-items:flex-start;
+      z-index:1000;
+      pointer-events:none;
+    }
+
+    .title{
+      color:#083d5e;
+      font-size:34px;
+      font-weight:900;
+      line-height:1.1;
+      max-width:60%;
+      text-shadow:2px 3px 5px rgba(255,255,255,0.7);
+    }
+
+    .stats{
+      background:rgba(255,255,255,0.35);
+      backdrop-filter:blur(5px);
+      color:#083d5e;
+      padding:14px 18px;
+      border-radius:14px;
+      font-size:22px;
+      font-weight:bold;
+      text-align:right;
+      box-shadow:0 4px 12px rgba(0,0,0,0.15);
+    }
+
+    .stats div{
+      margin:4px 0;
+    }
+
+    /* Animals */
+    .animal{
+      position:absolute;
+      cursor:pointer;
+      transition:transform 0.2s ease, opacity 0.3s ease;
+      filter:drop-shadow(2px 3px 4px rgba(0,0,0,0.25));
+      animation:float 4s ease-in-out infinite;
+      z-index:50;
+    }
+
+    .animal:hover{
+      transform:scale(1.15) rotate(var(--rot));
+    }
+
+    @keyframes float{
+      0%{
+        transform:translateY(0px) rotate(var(--rot));
+      }
+      50%{
+        transform:translateY(-8px) rotate(var(--rot));
+      }
+      100%{
+        transform:translateY(0px) rotate(var(--rot));
+      }
+    }
+
+    /* Complete Screen */
+    #completeScreen{
+      position:absolute;
+      inset:0;
+      background:rgba(0,0,0,0.65);
+      display:none;
+      justify-content:center;
+      align-items:center;
+      flex-direction:column;
+      color:white;
+      z-index:3000;
+      text-align:center;
+    }
+
+    #completeScreen h1{
+      font-size:72px;
+      margin-bottom:20px;
+      text-shadow:0 5px 12px rgba(0,0,0,0.5);
+    }
+
+    #completeScreen p{
+      font-size:30px;
+      margin-bottom:30px;
+    }
+
+    #restartBtn{
+      padding:14px 30px;
+      border:none;
+      border-radius:12px;
+      font-size:22px;
+      font-weight:bold;
+      cursor:pointer;
+      background:#00b4d8;
+      color:white;
+      transition:0.2s;
+    }
+
+    #restartBtn:hover{
+      background:#0096c7;
+      transform:scale(1.05);
+    }
+
+  </style>
+</head>
+
+<body>
+
+<div id="game">
+
+  <!-- Snow -->
+  <div id="snowContainer"></div>
+
+  <!-- Ice glaciers -->
+  <div class="glacier" style="left:5%; width:220px; height:180px;"></div>
+  <div class="glacier" style="left:28%; width:280px; height:220px;"></div>
+  <div class="glacier" style="left:60%; width:250px; height:200px;"></div>
+  <div class="glacier" style="left:82%; width:180px; height:150px;"></div>
+
+  <!-- Ice floor -->
+  <div class="ice-floor"></div>
+
+  <!-- HEADER -->
+  <div class="top-bar">
+
+    <div class="title">
+      SDGs Plastic-Free Sustainability – Arctic Rescue Mission
+    </div>
+
+    <div class="stats">
+      <div>Score: <span id="score">0</span></div>
+      <div>Animals Saved: <span id="saved">0</span> / 35</div>
+      <div>Arctic Health: <span id="health">0%</span></div>
+    </div>
+
+  </div>
+
+  <!-- Completion -->
+  <div id="completeScreen">
+    <h1>Mission Complete!</h1>
+    <p>The Arctic ecosystem has been protected ❄️🐧</p>
+    <button id="restartBtn">Play Again</button>
+  </div>
+
+</div>
+
+<script>
+
+  const game = document.getElementById("game");
+
+  const scoreEl = document.getElementById("score");
+  const savedEl = document.getElementById("saved");
+  const healthEl = document.getElementById("health");
+
+  const completeScreen = document.getElementById("completeScreen");
+  const restartBtn = document.getElementById("restartBtn");
+
+  let score = 0;
+  let saved = 0;
+
+  const TOTAL = 35;
+
+  /* Arctic animals */
+  const animals = [
+    { icon:"🐧", points:12, size:60, name:"Penguin" },
+    { icon:"🦭", points:18, size:72, name:"Seal" },
+    { icon:"🐻‍❄️", points:30, size:90, name:"Polar Bear" },
+    { icon:"❄️", points:6, size:40, name:"Ice Crystal" },
+    { icon:"🧊", points:10, size:45, name:"Ice Block" }
+  ];
+
+  function random(min,max){
+    return Math.random() * (max-min) + min;
+  }
+
+  function updateUI(){
+
+    scoreEl.textContent = score;
+    savedEl.textContent = saved;
+
+    const health = Math.floor((saved / TOTAL) * 100);
+
+    healthEl.textContent = health + "%";
+  }
+
+  function createAnimals(){
+
+    for(let i=0;i<TOTAL;i++){
+
+      const type =
+        animals[Math.floor(Math.random()*animals.length)];
+
+      const animal = document.createElement("div");
+
+      animal.className = "animal";
+
+      animal.innerHTML = type.icon;
+
+      animal.style.fontSize = type.size + "px";
+
+      const rotation = random(-20,20).toFixed(1) + "deg";
+
+      animal.style.setProperty("--rot", rotation);
+
+      /* Scatter on glaciers and ice */
+      const x = random(2,92);
+      const y = random(18,82);
+
+      animal.style.left = x + "vw";
+      animal.style.top = y + "vh";
+
+      animal.title = `${type.name} (+${type.points} pts)`;
+
+      animal.addEventListener("click", ()=>{
+
+        if(animal.dataset.done) return;
+
+        animal.dataset.done = true;
+
+        score += type.points;
+        saved++;
+
+        updateUI();
+
+        animal.style.opacity = "0";
+        animal.style.transform =
+          `scale(1.8) rotate(${rotation})`;
+
+        setTimeout(()=>{
+          animal.remove();
+        },250);
+
+        if(saved >= TOTAL){
+
+          setTimeout(()=>{
+            completeScreen.style.display = "flex";
+          },500);
+        }
+
+      });
+
+      game.appendChild(animal);
+    }
+  }
+
+  /* Snow generation */
+  function createSnow(){
+
+    const snow = document.createElement("div");
+
+    snow.className = "snow";
+
+    snow.innerHTML = "❄";
+
+    snow.style.left = random(0,100) + "vw";
+
+    snow.style.fontSize = random(10,24) + "px";
+
+    snow.style.animationDuration =
+      random(4,10) + "s";
+
+    game.appendChild(snow);
+
+    setTimeout(()=>{
+      snow.remove();
+    },10000);
+  }
+
+  setInterval(createSnow, 120);
+
+  restartBtn.addEventListener("click", ()=>{
+    location.reload();
+  });
+
+  updateUI();
+  createAnimals();
+
+</script>
+
+</body>
+</html>
